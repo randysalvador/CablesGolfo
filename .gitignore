@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-dist
+.env
+.env.*
+!.env.example
+.vercel
+.wrangler
+.dev.vars
+# Datos reales del cliente: nunca en el repositorio
+supabase/02_datos_iniciales.sql

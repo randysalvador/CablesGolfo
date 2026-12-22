@@ -1,0 +1,13 @@
+# Variables del Worker (correo diario). En Cloudflare van en Settings > Variables and Secrets.
+# Para probar el Worker en tu PC, copia este archivo como .dev.vars.
+SUPABASE_URL=
+# Clave "secret" (o "service_role"). Márcala como Secret en Cloudflare y nunca le pongas prefijo VITE_
+SUPABASE_SECRET_KEY=
+# Texto aleatorio largo; protege la prueba manual /api/recordatorios
+CRON_SECRET=
+RESEND_API_KEY=
+AVISOS_REMITENTE=Climas <onboarding@resend.dev>
+# Quién recibe los avisos. Varios correos separados por coma
+AVISOS_CORREO=
+# Dirección pública de la app, para el botón del correo
+APP_URL=
