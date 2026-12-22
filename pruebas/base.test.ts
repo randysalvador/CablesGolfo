@@ -104,3 +104,36 @@ it('el cliente solo lee lo suyo y no puede cambiar nada', async () => {
   // El equipo interno puede seguir subiendo.
   await como('authenticated', A, `insert into storage.objects (bucket_id, name) values ('fotos', 'y')`)
 })
+
+it('un cliente con permiso edita solo lo de su empresa', async () => {
+  const D = '55555555-5555-4555-8555-555555555555'
+  await bd.exec(sql('06_cliente_edita.sql'))
+  await bd.exec(`insert into auth.users values ('${D}', 'd@x.test');`)
+  await bd.exec(sql('05_agregar_cliente.sql').replace('CORREO@DEL.CLIENTE', 'd@x.test').replace('NOMBRE DEL CLIENTE', 'Cliente de ejemplo').replace(', false', ', true'))
+  const C = '33333333-3333-4333-8333-333333333333'
+
+  expect((await como<{ r: string }>('authenticated', D, 'select public.mi_rol() r')).rows[0].r).toBe('cliente_edita')
+  expect((await como<{ r: string }>('authenticated', C, 'select public.mi_rol() r')).rows[0].r).toBe('cliente')
+
+  // Ve solo lo suyo.
+  expect((await como('authenticated', D, 'select id from equipos')).rows).toHaveLength(19)
+  // Edita sus equipos, servicios y contacto.
+  expect((await como('authenticated', D, `update equipos set confirmado = true where codigo = 'EQ-AC-13' returning id`)).rows).toHaveLength(1)
+  const eq = (await como<{ id: string; cliente_id: string }>('authenticated', D, `select id, cliente_id from equipos where codigo = 'EQ-AC-13'`)).rows[0]
+  await como('authenticated', D, `insert into mantenimientos (equipo_id, fecha) values ('${eq.id}', '2026-12-20')`)
+  await como('authenticated', D, `insert into equipos (cliente_id, codigo, ubicacion) values ('${eq.cliente_id}', 'EQ-NUEVO', 'Bodega')`)
+  expect((await como('authenticated', D, `update clientes set telefono = '9990000000' returning id`)).rows).toHaveLength(1)
+  await como('authenticated', D, `insert into storage.objects (bucket_id, name) values ('fotos', '${eq.id}/s/3.jpg')`)
+
+  // No toca a otros clientes ni crea o borra clientes.
+  const ajeno = (await como<{ id: string; cliente_id: string }>('service_role', '', `select id, cliente_id from equipos where codigo = 'OT-1'`)).rows[0]
+  expect((await como('authenticated', D, `update equipos set confirmado = true where id = '${ajeno.id}' returning id`)).rows).toHaveLength(0)
+  await expect(como('authenticated', D, `insert into equipos (cliente_id, codigo, ubicacion) values ('${ajeno.cliente_id}', 'X', 'x')`)).rejects.toThrow(/row-level security/)
+  await expect(como('authenticated', D, `insert into mantenimientos (equipo_id, fecha) values ('${ajeno.id}', '2026-12-20')`)).rejects.toThrow(/row-level security/)
+  await expect(como('authenticated', D, `insert into clientes (nombre) values ('x')`)).rejects.toThrow(/row-level security/)
+  expect((await como('authenticated', D, `delete from clientes returning id`)).rows).toHaveLength(0)
+  await expect(como('authenticated', D, `insert into storage.objects (bucket_id, name) values ('fotos', '${ajeno.id}/s/4.jpg')`)).rejects.toThrow(/row-level security/)
+
+  // El de solo lectura sigue sin poder editar.
+  expect((await como('authenticated', C, `update equipos set confirmado = false returning id`)).rows).toHaveLength(0)
+})

@@ -7,13 +7,13 @@ import { Formulario } from '../componentes/base'
 import { FormCliente, clienteNuevo } from '../componentes/formularios'
 
 export default function Clientes() {
-  const { datos, repo, hacer, soloLectura } = useApp()
+  const { datos, repo, hacer, soloLectura, esCliente } = useApp()
   const [editar, setEditar] = useState<Cliente | null>(null)
   const [borrar, setBorrar] = useState<Cliente | null>(null)
   const lista = [...datos.clientes].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
   return (
     <>
-      <div className="titulo"><h1>Clientes</h1>{!soloLectura && <button className="btn" onClick={() => setEditar(clienteNuevo())}><Plus size={18} />Agregar cliente</button>}</div>
+      <div className="titulo"><h1>Clientes</h1>{!esCliente && <button className="btn" onClick={() => setEditar(clienteNuevo())}><Plus size={18} />Agregar cliente</button>}</div>
       {lista.length === 0 && <p className="vacio">Agrega tu primer cliente para empezar a registrar sus equipos.</p>}
       <ul className="clientes">
         {lista.map((c) => {
@@ -28,7 +28,7 @@ export default function Clientes() {
               </div>
               {!soloLectura && <div className="acciones">
                 <button className="icono" aria-label={`Editar ${c.nombre}`} onClick={() => setEditar(c)}><Pencil size={18} /></button>
-                {n === 0 && <button className="icono" aria-label={`Eliminar ${c.nombre}`} onClick={() => setBorrar(c)}><Trash2 size={18} /></button>}
+                {n === 0 && !esCliente && <button className="icono" aria-label={`Eliminar ${c.nombre}`} onClick={() => setBorrar(c)}><Trash2 size={18} /></button>}
               </div>}
             </li>
           )

@@ -23,7 +23,8 @@ Abre http://localhost:5173. Sin configurar nada entra en **modo de prueba** con 
 2. En **SQL Editor** ejecuta, en este orden:
    - `supabase/01_esquema.sql` (tablas, permisos y espacio para fotos)
    - `supabase/02_datos_iniciales.sql` (tus equipos reales; está solo en tu PC)
-   - `supabase/04_acceso_clientes.sql` (cuentas de cliente en solo lectura)
+   - `supabase/04_acceso_clientes.sql` (cuentas de cliente)
+   - `supabase/06_cliente_edita.sql` (permite que un cliente edite lo de su empresa)
 3. En **Authentication > Sign In / Providers** desactiva *Allow new users to sign up*. Así nadie puede crearse una cuenta sola.
 4. En **Authentication > URL Configuration** pon en *Site URL* la dirección que te dé Cloudflare (paso 4).
 
@@ -34,7 +35,8 @@ Para cada persona: **Authentication > Users > Add user > Create new user**, con 
 | Quién | Archivo | Qué puede hacer |
 |---|---|---|
 | Tu equipo | `03_agregar_usuario.sql` (cambia el correo) | Ver y editar todo, de todos los clientes |
-| Tu cliente | `05_agregar_cliente.sql` (cambia el correo y el nombre del cliente) | Ver solo los equipos, servicios y fotos de su empresa, y descargar su Excel. No puede cambiar nada |
+| Tu cliente | `05_agregar_cliente.sql` con `false` (cambia el correo y el nombre del cliente) | Ver solo los equipos, servicios y fotos de su empresa, y descargar su Excel. No puede cambiar nada |
+| Tu cliente, con edición | `05_agregar_cliente.sql` con `true` | Además registra servicios, sube fotos, edita y agrega equipos y cambia sus datos de contacto, solo de su empresa. No crea ni borra clientes |
 
 Sin este paso la cuenta entra, pero ve el mensaje "todavía no tiene acceso".
 

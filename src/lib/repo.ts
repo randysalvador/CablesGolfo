@@ -1,6 +1,6 @@
 import type { Cliente, Datos, Equipo, FotoNueva, Mantenimiento } from './tipos'
 
-export type Rol = 'equipo' | 'cliente'
+export type Rol = 'equipo' | 'cliente' | 'cliente_edita'
 
 export interface Sesion {
   correo: string
@@ -12,7 +12,7 @@ export interface Repo {
   observarSesion(cb: (s: Sesion | null) => void): () => void
   entrar(correo: string, clave: string): Promise<void>
   salir(): Promise<void>
-  /** equipo: ve y edita todo. cliente: solo lectura de su empresa. null: sin acceso. */
+  /** equipo: ve y edita todo. cliente: solo lectura de su empresa. cliente_edita: edita solo su empresa. null: sin acceso. */
   rol(): Promise<Rol | null>
   cargar(): Promise<Datos>
   guardarCliente(c: Cliente): Promise<void>

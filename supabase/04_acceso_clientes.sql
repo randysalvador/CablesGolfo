@@ -4,6 +4,8 @@
 
 alter table public.miembros
   add column if not exists cliente_id uuid references public.clientes (id) on delete cascade;
+-- Si es true, la cuenta de cliente también puede editar (requiere 06_cliente_edita.sql).
+alter table public.miembros add column if not exists puede_editar boolean not null default false;
 
 -- Equipo interno: miembro sin cliente asignado.
 create or replace function public.es_equipo() returns boolean

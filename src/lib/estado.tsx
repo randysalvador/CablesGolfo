@@ -16,6 +16,8 @@ interface Contexto {
   filas: Fila[]
   /** Cuenta de cliente: puede consultar y descargar, pero no cambiar nada. */
   soloLectura: boolean
+  /** Cuenta de un cliente (con o sin edición): no crea ni borra clientes. */
+  esCliente: boolean
   /** Ejecuta un cambio, recarga los datos y avisa. Devuelve true si salió bien. */
   hacer: (accion: () => Promise<void>, listo: string) => Promise<boolean>
   avisar: (texto: string, esError?: boolean) => void
@@ -98,7 +100,7 @@ export function Proveedor({ repo, sesion, children }: { repo: Repo; sesion: Sesi
     )
 
   return (
-    <Ctx.Provider value={{ repo, sesion, datos, hoy, filas, soloLectura: rol === 'cliente', hacer, avisar }}>
+    <Ctx.Provider value={{ repo, sesion, datos, hoy, filas, soloLectura: rol === 'cliente', esCliente: rol !== 'equipo', hacer, avisar }}>
       {children}
       <div className="avisos" role="status" aria-live="polite" popover="manual" ref={(n) => {
         // Como "popover" el aviso queda por encima de los formularios abiertos.

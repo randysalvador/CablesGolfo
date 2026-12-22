@@ -39,7 +39,7 @@ export function crear(url: string, clave: string): Repo {
         return r.data === true ? 'equipo' : null
       }
       revisar(error)
-      return data === 'equipo' || data === 'cliente' ? data : null
+      return data === 'equipo' || data === 'cliente' || data === 'cliente_edita' ? data : null
     },
     async cargar() {
       const [clientes, equipos, mantenimientos] = await Promise.all([
